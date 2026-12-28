@@ -47,6 +47,7 @@ function position(){
 }
 function render(submit=false){
  let s=norm(input.value.trim())
+ if(!s){suggest();return}
  if(s.length<2&&!submit){closeList();return}
  const terms=s.split(/\s+/)
  let hits=s.length<2?[]:catalog.filter(o=>terms.every(w=>w.length<3?o.search.split(/[^a-z0-9]+/).some(x=>x.startsWith(w)):o.search.includes(w))).sort((a,b)=>Number(norm(b.t).startsWith(s))-Number(norm(a.t).startsWith(s)))
@@ -58,12 +59,12 @@ function render(submit=false){
  hits.forEach(({t,u,type},i)=>{
  let a=document.createElement('a'),label=document.createElement('span'),cat=document.createElement('small')
  a.href=u;a.id='hit'+i;a.setAttribute('role','option');a.setAttribute('aria-selected','false');a.tabIndex=-1;highlight(label,t,terms);highlight(cat,type,terms);a.append(label,cat)
- a.onmousedown=e=>e.preventDefault();a.onclick=()=>{filter(0);closeList()};list.append(a)
+ a.onmousedown=e=>e.preventDefault();a.onclick=e=>{remember();closeList();const card=cards.find(c=>c.href===a.href);if(card){e.preventDefault();previewProject(card)}};list.append(a)
  })
  list.hidden=false;list.scrollTop=0;input.setAttribute('aria-expanded','true');statusBusca.textContent=list.querySelector('p')?.textContent||hits.length+' sugestões';position()
 }
 input.oninput=()=>render();input.onfocus=()=>render();input.onclick=()=>{if(list.hidden)render()}
-form.onsubmit=e=>{e.preventDefault();if(!list.hidden&&active>=0){list.querySelectorAll('a')[active].click();return}input.focus();render(true)}
+form.onsubmit=e=>{e.preventDefault();if(!list.hidden&&active>=0){list.querySelectorAll('a')[active].click();return}remember();input.focus();render(true)}
 form.onkeydown=e=>{
  if(e.key==='Escape'){e.preventDefault();closeList();return}
  if(!['ArrowDown','ArrowUp'].includes(e.key))return
@@ -224,3 +225,92 @@ document.querySelectorAll('a.go,button:not(.pager button,.group button,#menu,.to
  const span=document.createElement('span');span.className='actionText';span.textContent=text.textContent.trim();text.replaceWith(span)
 })
 })()
+
+// Histórico local e sugestões editoriais
+const storeKey='idr.marica.buscas.v1'
+let historyTerms=[],frequent=new Map()
+try{frequent=new Map(JSON.parse(localStorage.getItem(storeKey+'.counts')))}catch{}
+try{
+ const saved=JSON.parse(localStorage.getItem(storeKey))
+ if(Array.isArray(saved))historyTerms=saved.filter(t=>typeof t==='string').slice(0,4)
+}catch{}
+function saveTerms(terms){
+ historyTerms=terms
+ if(!terms.length){frequent.clear();try{localStorage.removeItem(storeKey+'.counts')}catch{}}
+ try{if(terms.length)localStorage.setItem(storeKey,JSON.stringify(terms));else localStorage.removeItem(storeKey)}catch{}
+}
+function remember(){
+ const q=input.value.trim()
+ if(q.length<2||q.length>80)return
+ const key=norm(q)
+ frequent.set(key,(Number(frequent.get(key))||0)+1)
+ if(frequent.size>20)frequent.delete(frequent.keys().next().value)
+ try{localStorage.setItem(storeKey+'.counts',JSON.stringify([...frequent]))}catch{}
+ saveTerms([q,...historyTerms.filter(t=>norm(t)!==norm(q))].slice(0,4))
+}
+function suggest(){
+ active=-1;input.removeAttribute('aria-activedescendant');list.replaceChildren()
+ const rows=historyTerms.map(t=>[t,frequent.get(norm(t))>1?'Frequente neste dispositivo':'Recente'])
+ for(const [term,n] of [...frequent].sort((a,b)=>b[1]-a[1])){
+  if(n>1&&rows.length<6&&!historyTerms.some(t=>norm(t)===term))rows.push([term,'Frequente neste dispositivo'])
+ }
+ if(rows.length)rows.push(['Limpar histórico','Neste dispositivo'])
+ for(const t of ['IPCB','Passaporte Universitário','Mapa da Mulher Empreendedora','Ensino superior'])if(!rows.some(([x])=>norm(x)===norm(t)))rows.push([t,'Sugestão'])
+ rows.forEach(([title,type],i)=>{
+  const a=document.createElement('a'),label=document.createElement('span'),cat=document.createElement('small')
+  a.id='hit'+i;a.href='#busca';a.tabIndex=-1;a.setAttribute('role','option');a.setAttribute('aria-selected','false')
+  label.textContent=title;cat.textContent=type;a.append(label,cat)
+  a.onmousedown=e=>e.preventDefault()
+  a.onclick=e=>{e.preventDefault();if(type==='Neste dispositivo'){saveTerms([]);suggest();return}input.value=title;input.focus();render()}
+  list.append(a)
+ })
+ list.hidden=false;list.scrollTop=0;input.setAttribute('aria-expanded','true')
+ statusBusca.textContent=historyTerms.length+' buscas recentes e sugestões';position()
+}
+const detail=document.querySelector('#projectDetail')
+const descriptions=[
+ ['Indicadores','Consulte dados sobre população e economia para acompanhar as mudanças em Maricá.'],
+ ['Mapas','Localize negócios liderados por mulheres e conheça a distribuição dos empreendimentos pelo município.'],
+ ['Pesquisas','Conheça a pesquisa do IDR com estudantes, formandos e egressos do Passaporte Universitário.'],
+ ['Mapas','Consulte o mapa de ocorrências de alagamentos e outros riscos naturais no município.'],
+ ['Indicadores','Acompanhe como variam os preços dos itens de consumo básico em Maricá.'],
+ ['Mapas','Explore lugares ligados à memória dos moradores e às manifestações culturais de Maricá.']
+]
+function previewProject(card){
+ const i=cards.indexOf(card)
+ detail.querySelector('img').src=getComputedStyle(card.querySelector('.poster')).backgroundImage.match(/url\(["']?([^"')]+)/)[1]
+ detail.querySelector('small').textContent=descriptions[i][0]
+ detail.querySelector('h2').textContent=card.querySelector('h3').textContent
+ detail.querySelector('p').textContent=descriptions[i][1]
+ detail.querySelector('a').href=card.href
+ detail.showModal()
+}
+cards.forEach(card=>{
+ card.setAttribute('aria-haspopup','dialog')
+ card.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();previewProject(card)}
+})
+detail.querySelector('button').onclick=()=>detail.close()
+detail.onclick=e=>{if(e.target===detail)detail.close()}
+const coast=document.querySelector('#coast'),motion=document.querySelector('#motion')
+let enabled=!reduced.matches&&!navigator.connection?.saveData,visible=false
+function displayMotion(on){
+ motion.textContent=on?'Ⅱ':'▶'
+ motion.setAttribute('aria-label',on?'Pausar vídeo da cidade':'Reproduzir vídeo da cidade')
+ motion.title=motion.getAttribute('aria-label')
+}
+function syncVideo(){
+ if(!enabled||document.hidden||!visible){coast.pause();return}
+ if(!coast.src)coast.src='assets/marica.mp4'
+ coast.muted=true
+ coast.play().catch(()=>displayMotion(false))
+}
+coast.onplaying=()=>{coast.classList.add('ready');displayMotion(true)}
+coast.onpause=()=>displayMotion(false)
+coast.onerror=()=>{coast.classList.remove('ready');motion.hidden=true}
+motion.onclick=()=>{enabled=coast.paused;syncVideo()}
+reduced.addEventListener('change',()=>{enabled=!reduced.matches&&!navigator.connection?.saveData;syncVideo()})
+document.addEventListener('visibilitychange',syncVideo)
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncVideo()}).observe(coast)
+coast.addEventListener('timeupdate',()=>{
+ if(!coast.paused&&Number.isFinite(coast.duration))coast.classList.toggle('ending',coast.duration-coast.currentTime<1)
+})
