@@ -292,13 +292,16 @@ cards.forEach(card=>{
 detail.querySelector('button').onclick=()=>detail.close()
 detail.onclick=e=>{if(e.target===detail)detail.close()}
 const coast=document.querySelector('#coast'),motion=document.querySelector('#motion')
-const beach=document.querySelector('#beach'),steps=motion.querySelectorAll('i')
+const beach=document.querySelector('#beach'),team=document.querySelector('#team')
 let enabled=!reduced.matches&&!navigator.connection?.saveData,visible=false,frame,previous=0,elapsed=0,stage=0,failed=false
 function controls(){
- motion.querySelector('span').textContent=enabled?'Pausar':elapsed||stage?'Continuar':'Iniciar'
+ const label=enabled?'Pausar':elapsed||stage?'Continuar':'Iniciar'
+ motion.dataset.paused=String(!enabled)
  motion.querySelector('path').setAttribute('d',enabled?'M6 4v12M14 4v12':'M5 3l11 7-11 7Z')
- motion.setAttribute('aria-label',motion.querySelector('span').textContent+' sequência de fotos e vídeo')
- steps.forEach((s,i)=>s.classList.toggle('current',i===stage))
+ motion.setAttribute('aria-label',label+' sequência de fotos e vídeo')
+}
+function zoom(photo,time,duration){
+ photo.style.transform=reduced.matches?'none':'scale('+(1+.045*Math.min(1,time/duration))+')'
 }
 function change(n){stage=n;elapsed=0;controls()}
 function running(){return enabled&&visible&&!document.hidden}
@@ -312,10 +315,13 @@ function tick(now){
  previous=now
  const fade=t=>reduced.matches?1:(1-Math.cos(Math.PI*Math.min(1,t/1600)))/2
  if(stage===0){
+  zoom(team,elapsed,13600)
   coast.style.opacity=coast.currentTime>0&&!failed?1-fade(elapsed):0;beach.style.opacity=0
   if(elapsed>1600&&!coast.paused)coast.pause()
   if(elapsed>12000)change(1)
  }else if(stage===1){
+  if(elapsed<1700)zoom(team,12000+elapsed,13600)
+  zoom(beach,elapsed,9600)
   beach.style.opacity=fade(elapsed)
   if(elapsed>3500&&!coast.src&&!failed){coast.preload='auto';coast.src='assets/marica.mp4';coast.load()}
   if(elapsed>8000){
@@ -323,6 +329,7 @@ function tick(now){
    else if(coast.readyState>=2){coast.currentTime=0;play();change(2)}
   }
  }else{
+  zoom(beach,8000+coast.currentTime*1000,9600)
   const opacity=fade(coast.currentTime*1000)
   coast.style.opacity=opacity
   if(opacity===1)beach.style.opacity=0
@@ -338,7 +345,7 @@ function sync(){
 }
 coast.onerror=()=>failed=true
 motion.onclick=()=>{enabled=!enabled;sync()}
-reduced.addEventListener('change',()=>{enabled=!reduced.matches&&!navigator.connection?.saveData;sync()})
+reduced.addEventListener('change',()=>{if(reduced.matches){team.style.transform=beach.style.transform='none'}enabled=!reduced.matches&&!navigator.connection?.saveData;sync()})
 document.addEventListener('visibilitychange',sync)
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(coast)
 controls()
