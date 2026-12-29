@@ -292,25 +292,54 @@ cards.forEach(card=>{
 detail.querySelector('button').onclick=()=>detail.close()
 detail.onclick=e=>{if(e.target===detail)detail.close()}
 const coast=document.querySelector('#coast'),motion=document.querySelector('#motion')
-let enabled=!reduced.matches&&!navigator.connection?.saveData,visible=false
-function displayMotion(on){
- motion.textContent=on?'Ⅱ':'▶'
- motion.setAttribute('aria-label',on?'Pausar vídeo da cidade':'Reproduzir vídeo da cidade')
- motion.title=motion.getAttribute('aria-label')
+const beach=document.querySelector('#beach'),steps=motion.querySelectorAll('i')
+let enabled=!reduced.matches&&!navigator.connection?.saveData,visible=false,frame,previous=0,elapsed=0,stage=0,failed=false
+function controls(){
+ motion.querySelector('span').textContent=enabled?'Pausar':elapsed||stage?'Continuar':'Iniciar'
+ motion.querySelector('path').setAttribute('d',enabled?'M6 4v12M14 4v12':'M5 3l11 7-11 7Z')
+ motion.setAttribute('aria-label',motion.querySelector('span').textContent+' sequência de fotos e vídeo')
+ steps.forEach((s,i)=>s.classList.toggle('current',i===stage))
 }
-function syncVideo(){
- if(!enabled||document.hidden||!visible){coast.pause();return}
- if(!coast.src)coast.src='assets/marica.mp4'
+function change(n){stage=n;elapsed=0;controls()}
+function running(){return enabled&&visible&&!document.hidden}
+function play(){
  coast.muted=true
- coast.play().catch(()=>displayMotion(false))
+ coast.play().catch(e=>{if(e.name!=='AbortError')failed=true})
 }
-coast.onplaying=()=>{coast.classList.add('ready');displayMotion(true)}
-coast.onpause=()=>displayMotion(false)
-coast.onerror=()=>{coast.classList.remove('ready');motion.hidden=true}
-motion.onclick=()=>{enabled=coast.paused;syncVideo()}
-reduced.addEventListener('change',()=>{enabled=!reduced.matches&&!navigator.connection?.saveData;syncVideo()})
-document.addEventListener('visibilitychange',syncVideo)
-new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;syncVideo()}).observe(coast)
-coast.addEventListener('timeupdate',()=>{
- if(!coast.paused&&Number.isFinite(coast.duration))coast.classList.toggle('ending',coast.duration-coast.currentTime<1)
-})
+function tick(now){
+ if(!running())return
+ if(previous)elapsed+=Math.min(200,now-previous)
+ previous=now
+ const fade=t=>reduced.matches?1:(1-Math.cos(Math.PI*Math.min(1,t/1600)))/2
+ if(stage===0){
+  coast.style.opacity=coast.currentTime>0&&!failed?1-fade(elapsed):0;beach.style.opacity=0
+  if(elapsed>1600&&!coast.paused)coast.pause()
+  if(elapsed>12000)change(1)
+ }else if(stage===1){
+  beach.style.opacity=fade(elapsed)
+  if(elapsed>3500&&!coast.src&&!failed){coast.preload='auto';coast.src='assets/marica.mp4';coast.load()}
+  if(elapsed>8000){
+   if(failed||elapsed>13500){beach.style.opacity=1-fade(elapsed-(failed?8000:13500));if(+beach.style.opacity===0)change(0)}
+   else if(coast.readyState>=2){coast.currentTime=0;play();change(2)}
+  }
+ }else{
+  const opacity=fade(coast.currentTime*1000)
+  coast.style.opacity=opacity
+  if(opacity===1)beach.style.opacity=0
+  if(failed||coast.ended||coast.duration-coast.currentTime<1.6){change(0);if(failed)coast.style.opacity=0}
+ }
+ frame=requestAnimationFrame(tick)
+}
+function sync(){
+ cancelAnimationFrame(frame);previous=0;controls()
+ if(!running()){coast.pause();return}
+ if(stage===2)play()
+ frame=requestAnimationFrame(tick)
+}
+coast.onerror=()=>failed=true
+motion.onclick=()=>{enabled=!enabled;sync()}
+reduced.addEventListener('change',()=>{enabled=!reduced.matches&&!navigator.connection?.saveData;sync()})
+document.addEventListener('visibilitychange',sync)
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(coast)
+controls()
+

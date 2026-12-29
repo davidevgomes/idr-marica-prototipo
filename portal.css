@@ -323,3 +323,15 @@ header,header>.row,header .city,header .brand,.preview span{transition:transform
 body:has(#projectDetail[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){#coast{transition:opacity .85s ease}#projectDetail[open]{animation:reading .26s ease-out}}
 #coast.ready.ending{opacity:0} #coast.ready:is(:paused){opacity:1}
+.hero:before{background-image:url(assets/idr-27.jpeg);background-position:center 10%}
+.hero .wrap{margin-top:clamp(252px,22vw,510px)}
+#beach{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;z-index:-3;opacity:0;pointer-events:none}
+.hero #coast{transition:none}
+#motion{position:absolute;top:20px;right:max(4%,(100% - 1180px)/2);border:1px solid #ffffff66;border-radius:24px;background:#12171c99;backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;gap:4px;padding:0 16px;width:auto;height:44px;color:white;font:600 13px Mont}
+#motion svg{width:16px;height:16px;stroke-width:3}
+#motion span{margin:0 7px 0 2px}
+#motion i{width:6px;height:6px;border-radius:4px;background:#ffffff73}
+#motion i.current{width:17px;background:white}
+@media(prefers-reduced-motion:no-preference){#motion,#motion i{transition:background .28s,width .3s}}
+@media(max-width:760px){.hero .wrap{margin-top:clamp(194px,43vw,256px)}#motion{top:9px;padding:0 12px;font-size:12px}.hero:before{background-position:51% top}}
+@media(max-width:760px){#motion{top:auto;bottom:43px;right:5%}.hero .wrap{margin-bottom:108px}}
