@@ -343,3 +343,8 @@ document.addEventListener('visibilitychange',sync)
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(coast)
 controls()
 
+const fullHint=input.placeholder
+function fitHint(){
+ input.placeholder=input.clientWidth<295?'Buscar no portal':input.clientWidth<380?'Buscar projetos e notícias':fullHint
+}
+new ResizeObserver(fitHint).observe(input)
