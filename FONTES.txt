@@ -14,7 +14,7 @@ https://www.marica.rj.gov.br/noticia/marica-celebra-dia-nacional-da-economia-sol
 https://www.marica.rj.gov.br/wp-content/uploads/2026/12/WhatsApp-Image-2026-12-15-at-15.04.53.jpeg
 
 Passaporte Universitário
-Imagem fornecida para o protótipo
+Imagem fornecida para a página
 https://idr.marica.rj.gov.br/passaporte-universitario
 Foto anexada pelo usuário, autoria não informada
 
@@ -84,10 +84,26 @@ Panorama Socioeconômico de Maricá
 https://idr.marica.rj.gov.br/uploads/publicacoes/1785412331622-843e8550.pdf
 Fotos das publicações adicionais — IDR, https://idr.marica.rj.gov.br/inicio/ e Matheus de Almeida, https://www.marica.rj.gov.br/wp-content/uploads/2023/11/Aerea.jpeg
 Maricá em números · IBGE, Censo 2022 https://www.ibge.gov.br/cidades-e-estados/rj/marica.html
-Prévias renderizadas da página 1 dos cinco PDFs do IDR.Vídeo de abertura · Prefeitura de Maricá · trechos sem áudio, com recorte e transições https://www.marica.rj.gov.br/wp-content/uploads/2025/12/638999553583428608.mp4
+Prévias renderizadas da página 1 dos cinco PDFs do IDR.
+Vídeo de abertura · Prefeitura de Maricá · trechos sem áudio, com recorte e transições https://www.marica.rj.gov.br/wp-content/uploads/2025/12/638999553583428608.mp4
 
 Páginas internas · 30 de dezembro de 2026
 Catálogos, equipe e imagens de notícias do portal público do Instituto Darcy Ribeiro
 https://idr.marica.rj.gov.br/inicio/
 Miniaturas de vídeos do canal do IDR no YouTube
 https://www.youtube.com/@idrmarica
+
+Ilustração do cabeçalho
+Desenho digital gerado com GPT Images a partir do retrato e de duas fotografias. As cenas representam pontos de vista distintos, unidos por curvas na composição.
+Darcy Ribeiro · Acervo do IDR
+https://idr.marica.rj.gov.br/assets/Darcy-Ribeiro-1.jpg
+Praia de Itaipuaçu · Serrinha Drone · Prefeitura de Maricá
+https://www.marica.rj.gov.br/wp-content/uploads/2025/02/IMG_1698-scaled.jpg
+Farol de Ponta Negra · Acervo do IDR
+https://idr.marica.rj.gov.br/assets/marica-farol.jpg
+
+Textos, imagens institucionais e perfis da direção · IDR
+https://idr.marica.rj.gov.br/instituto
+Acervo de relatórios, livros, boletins e Maricá em Números · IDR
+https://idr.marica.rj.gov.br/publicacoes/
+Os anos dos boletins IPCB de maio e julho seguem a data da folha de rosto dos respectivos PDFs.

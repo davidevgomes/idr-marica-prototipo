@@ -1,13 +1,14 @@
 # IDR Maricá
 
-[Protótipo navegável](https://davidevgomes.github.io/idr-marica-prototipo/) · [Portal oficial](https://idr.marica.rj.gov.br/inicio/)
+Abra [Início](index.html) em um navegador com JavaScript habilitado. Mantenha os arquivos e a pasta `assets` juntos.
 
-Proposta de interface para avaliação institucional. O protótipo aproxima a linguagem visual do IDR da identidade municipal e preserva o caráter próprio da autarquia ao longo das gestões.
+## Navegação
 
-A página inicial e dez páginas internas usam conteúdo estático. As listagens refletem os catálogos públicos do IDR consultados em 30/12/2026. Notícias completas, mapas, painéis, questionários, documentos e serviços externos abrem na origem. Os dados não são atualizados automaticamente.
+- [O Instituto](instituto.html) reúne a apresentação, a estratégia, a missão, a visão, os valores, os perfis da equipe, a trajetória de Darcy Ribeiro e a editora.
+- [Projetos](projetos.html) organiza os indicadores, mapas e pesquisas.
+- [Publicações](publicacoes.html) inclui 37 documentos, entre eles os 31 relatórios do catálogo. Há 36 PDFs salvos na pasta `assets/acervo`. O livro Estudos Maricaenses abre no Google Drive.
+- [Notícias](noticias.html) permite filtrar as matérias por ano e categoria.
 
-Abra index.html com os demais arquivos na mesma pasta. A busca da página inicial usa armazenamento local para termos recentes e frequentes. As sugestões iniciais são editoriais. O vídeo sem áudio pode ser pausado.
+As listagens são uma cópia estática do catálogo público consultado em 30 de dezembro de 2026. Os links de filtros, páginas e pastas podem ser compartilhados quando o site estiver hospedado. Notícias completas, mapas, painéis, vídeos e serviços externos exigem conexão. A busca inicial armazena o histórico no navegador.
 
-## Documentação
-
-[Guia da página inicial](guia-idr.pdf) · [Prancha de identidade](identidade.png) · [Versão HTML](guia.html) · [Créditos](FONTES.txt)
+[Créditos e referências](FONTES.txt) · [Portal oficial do IDR](https://idr.marica.rj.gov.br/inicio/)
